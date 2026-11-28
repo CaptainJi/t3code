@@ -22,6 +22,10 @@ workers stay out of the thread list.
   workflow runs too.
 - The chat holds what the Bot says to you. Work it does on its own, such as following up on a
   worker, stays out of the chat unless it has something you need to know.
+- Ask a Bot to do something on a schedule ("every weekday morning, check my open PRs") or when a
+  webhook fires, and it sets up a routine. Each run wakes the Bot, which hands the work to a
+  worker and tells you only what matters. The Bot's panel lists its routines, where you can pause,
+  run or delete them.
 - Bots and their workers run in Auto or Full Access, so they can work without stopping for
   approvals.
 - The panel beside a Bot's conversation holds its avatar, instructions and notes, which you can

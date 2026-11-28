@@ -13099,5 +13099,11 @@
   "f11d8c9f4a9ee220": "Avatar",
   "ff3d52dea796d4f3": "{bot} öffnen",
   "879a5a7e21deea74": "Einen Bot aus „{title}“ starten?",
-  "9be132dca65a40fd": "Der Thread wird der erste Worker des neuen Bots. Er behält seine Arbeit und wandert aus deiner Threadliste in den Bot."
+  "9be132dca65a40fd": "Der Thread wird der erste Worker des neuen Bots. Er behält seine Arbeit und wandert aus deiner Threadliste in den Bot.",
+  "d2561f7e72055a1f": "Routinen",
+  "2c75a1680455b543": "{title}, {schedule}",
+  "2ca561694eb0463f": "Pausieren",
+  "4cbc7c43dd33c363": "Fortsetzen",
+  "48d011999584fbec": "Jetzt ausführen",
+  "da49b8271b9dffa0": "Löschen"
 }

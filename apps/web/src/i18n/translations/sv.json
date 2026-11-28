@@ -13106,5 +13106,11 @@
   "f11d8c9f4a9ee220": "Avatar",
   "ff3d52dea796d4f3": "Öppna {bot}",
   "879a5a7e21deea74": "Starta en Bot från ”{title}”?",
-  "9be132dca65a40fd": "Tråden blir den nya Botens första arbetare. Den behåller sitt arbete och flyttar från din trådlista in i Boten."
+  "9be132dca65a40fd": "Tråden blir den nya Botens första arbetare. Den behåller sitt arbete och flyttar från din trådlista in i Boten.",
+  "d2561f7e72055a1f": "Rutiner",
+  "2c75a1680455b543": "{title}, {schedule}",
+  "2ca561694eb0463f": "Pausa",
+  "4cbc7c43dd33c363": "Återuppta",
+  "48d011999584fbec": "Kör nu",
+  "da49b8271b9dffa0": "Ta bort"
 }

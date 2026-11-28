@@ -14,15 +14,17 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import {
+  AuthOrchestrationOperateScope,
   BOT_FILE_MAX_CHARS,
   type BotAvatarChoice,
   type BotAvatarShape,
   type BotFilesReadResult,
   type BotNote,
   type BotNoteSummary,
+  type ScheduledTask,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react-native";
+import { msg, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -35,6 +37,8 @@ import * as Dialog from "../../components/ui/Dialog";
 import { groupedListInsets } from "../../components/ui/listMetrics";
 import { ListActionRow } from "../../components/ui/ListActionRow";
 import { ListRow } from "../../components/ui/ListRow";
+import { ListRowLayout } from "../../components/ui/ListRowLayout";
+import { Menu } from "../../components/ui/Menu";
 import { ListSection } from "../../components/ui/ListSection";
 import { ListToggleRow } from "../../components/ui/ListToggleRow";
 import { ScreenContent } from "../../components/ui/ScreenContent";
@@ -45,8 +49,11 @@ import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { botFilesEnvironment } from "../../state/botFiles";
 import { useProject, useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { readEnvironmentScope } from "../../state/session";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { describeSchedule } from "../settings/SettingsScheduledTasksRouteScreen";
 import { BotAvatar } from "./BotAvatar";
 import { useBotBoard } from "./useBotBoard";
 
@@ -190,6 +197,7 @@ function BotOverview(props: {
             />
           </>
         )}
+        <RoutinesSection botRef={props.threadRef} />
         <WorkersSection botRef={props.threadRef} onOpen={props.onOpenThread} />
       </PaneScroll>
     </SheetPane>
@@ -355,6 +363,103 @@ function NotesSection(props: {
           />
         ))
       )}
+    </ListSection>
+  );
+}
+
+/** Scheduled tasks that post into this Bot's chat: what wakes it on its own. */
+function RoutinesSection(props: { readonly botRef: ScopedThreadRef }) {
+  const gt = useGT();
+  const messages = useMessages();
+  const locale = useLocale();
+  const { environmentId } = props.botRef;
+  const query = useEnvironmentQuery(
+    serverEnvironment.scheduledTasksLive({ environmentId, input: {} }),
+  );
+  const canOperate = useAtomValue(
+    serverEnvironment.upsertScheduledTask.permissionAtom(environmentId),
+  );
+  const setEnabled = useAtomCommand(serverEnvironment.setScheduledTaskEnabled, {
+    label: "bot routine enabled",
+    reportFailure: false,
+  });
+  const runNow = useAtomCommand(serverEnvironment.runScheduledTaskNow, {
+    label: "bot routine run",
+    reportFailure: false,
+  });
+  const remove = useAtomCommand(serverEnvironment.deleteScheduledTask, {
+    label: "bot routine delete",
+    reportFailure: false,
+  });
+  const routines =
+    query.data?.tasks.filter((task) => task.threadId === props.botRef.threadId) ?? [];
+  if (routines.length === 0) return null;
+  const act = async (task: ScheduledTask, action: "toggle" | "run" | "delete") => {
+    if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) return;
+    const result =
+      action === "run"
+        ? await runNow({ environmentId, input: { id: task.id } })
+        : action === "toggle"
+          ? await setEnabled({ environmentId, input: { id: task.id, enabled: !task.enabled } })
+          : await remove({ environmentId, input: { id: task.id } });
+    if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+      Dialog.alert(gt("Could not update task"), String(squashAtomCommandFailure(result)));
+    }
+  };
+  return (
+    <ListSection title={gt("Routines")}>
+      {routines.map((task) => {
+        const schedule = describeSchedule(task, query.data?.timeZone, messages, locale);
+        return (
+          <Menu
+            key={task.id}
+            actions={[
+              {
+                id: "toggle",
+                title: task.enabled ? gt("Pause") : gt("Resume"),
+                attributes: { disabled: !canOperate },
+              },
+              ...(task.schedule.type === "webhook"
+                ? []
+                : [{ id: "run", title: gt("Run now"), attributes: { disabled: !canOperate } }]),
+              {
+                id: "delete",
+                title: gt("Delete"),
+                attributes: { destructive: true, disabled: !canOperate },
+              },
+            ]}
+            onPressAction={({ nativeEvent }) => {
+              const action = nativeEvent.event;
+              if (action === "delete") {
+                Dialog.alert(gt("Delete task?"), task.title, [
+                  { text: gt("Cancel"), style: "cancel" },
+                  {
+                    text: gt("Delete"),
+                    style: "destructive",
+                    onPress: () => void act(task, "delete"),
+                  },
+                ]);
+              } else if (action === "toggle" || action === "run") {
+                void act(task, action);
+              }
+            }}
+          >
+            <View
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={gt("{title}, {schedule}", { title: task.title, schedule })}
+              className="bg-grouped-card"
+            >
+              <ListRowLayout
+                icon={task.schedule.type === "webhook" ? "link" : "clock"}
+                label={task.title}
+                detail={task.enabled ? schedule : gt("Paused")}
+                accessory={null}
+              />
+            </View>
+          </Menu>
+        );
+      })}
     </ListSection>
   );
 }

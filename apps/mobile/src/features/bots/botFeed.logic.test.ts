@@ -101,6 +101,7 @@ describe("createBotFeedDeriver", () => {
         message("setup", "user", 0),
         message("ask", "user", 0),
         message("reply", "assistant", 1),
+        group("wake", 2, [activity("wake", 2, { type: "notification", runId: wakeRun })]),
         message("wake-reply", "assistant", 3, "Worker done, nothing for you.", wakeRun),
         { type: "sent-message", id: "sent", createdAt: at(4), runId: wakeRun, text: "PR merged." },
       ],

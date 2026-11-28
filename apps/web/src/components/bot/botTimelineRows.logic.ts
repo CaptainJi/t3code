@@ -50,15 +50,24 @@ export function deriveBotTimelineRows(
     lastReplyByRun.set(entry.message.runId ?? entry.id, entry.message.id);
   }
   const finalReplyIds = new Set(lastReplyByRun.values());
-  // Turns the user did not start answer only through `send_to_user`.
-  const chatRunIds = new Set<string>();
+  // Turns a wake or routine started answer only through `send_to_user`. What started a run is
+  // the first message or wake in it; older runs can arrive without it, and then stay visible.
+  const runStarts = new Map<string, boolean>();
   for (const entry of input.timelineEntries) {
-    if (entry.kind !== "message" || entry.message.role !== "user" || entry.message.runId === null)
-      continue;
-    if (entry.id === setupPromptId || isBotChatMessage(chatSender(entry.message))) {
-      chatRunIds.add(entry.message.runId);
-    }
+    const start =
+      entry.kind === "work" && entry.entry.itemType === "notification"
+        ? { runId: entry.entry.runId, private: true }
+        : entry.kind === "message" && entry.message.role === "user"
+          ? {
+              runId: entry.message.runId,
+              private: entry.id !== setupPromptId && !isBotChatMessage(chatSender(entry.message)),
+            }
+          : null;
+    if (start?.runId && !runStarts.has(start.runId)) runStarts.set(start.runId, start.private);
   }
+  const privateRunIds = new Set(
+    [...runStarts].flatMap(([runId, isPrivate]) => (isPrivate ? [runId] : [])),
+  );
   const rows: MessagesTimelineRow[] = greeting === null ? [] : [greetingRow(greeting)];
   for (const entry of input.timelineEntries) {
     if (entry.id === setupPromptId) continue;
@@ -71,7 +80,7 @@ export function deriveBotTimelineRows(
     const row = botRow(
       entry,
       finalReplyIds,
-      chatRunIds,
+      privateRunIds,
       activeRunId,
       input.pendingApprovalRequestIds,
     );
@@ -80,8 +89,7 @@ export function deriveBotTimelineRows(
   // A private turn types nothing to the user; the avatar still shows the Bot thinking.
   if (
     running &&
-    activeRunId !== null &&
-    chatRunIds.has(activeRunId) &&
+    !(activeRunId !== null && privateRunIds.has(activeRunId)) &&
     !input.pendingApprovalRequestIds?.size
   ) {
     const detail = progressLine(input.timelineEntries, activeRunId);
@@ -141,7 +149,7 @@ function chatSender(message: Extract<TimelineEntry, { kind: "message" }>["messag
 function botRow(
   entry: TimelineEntry,
   finalReplyIds: ReadonlySet<string>,
-  chatRunIds: ReadonlySet<string>,
+  privateRunIds: ReadonlySet<string>,
   activeRunId: string | null,
   pendingApprovalRequestIds: MessagesTimelineRowsInput["pendingApprovalRequestIds"],
 ): MessagesTimelineRow | null {
@@ -153,8 +161,7 @@ function botRow(
         reply &&
         (!finalReplyIds.has(message.id) ||
           message.runId === activeRunId ||
-          message.runId === null ||
-          !chatRunIds.has(message.runId))
+          (message.runId !== null && privateRunIds.has(message.runId)))
       )
         return null;
       return {

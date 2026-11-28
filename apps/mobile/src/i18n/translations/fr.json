@@ -5758,5 +5758,8 @@
   "9a0a2892704d1a59": "Créer",
   "1148bae843d21812": "Un Bot coordonne d’autres fils pour toi. Choisis où il s’exécute et son modèle, puis dis-lui dans le chat de quoi s’occuper.",
   "4d1c5a04868decc5": "Bonjour ! De quoi dois-je m’occuper pour toi ? Décris-moi la tâche et ta façon de faire, et je me configure à partir de là.",
-  "c9a31ab955631066": "Détails du Bot"
+  "c9a31ab955631066": "Détails du Bot",
+  "0a1ab3194d17d5de": "En pause",
+  "d2561f7e72055a1f": "Routines",
+  "2c75a1680455b543": "{title}, {schedule}"
 }

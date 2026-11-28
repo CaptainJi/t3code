@@ -5766,5 +5766,8 @@
   "9a0a2892704d1a59": "Create",
   "1148bae843d21812": "A Bot coordinates other threads for you. Pick where it runs and its model, then tell it in the chat what to look after.",
   "4d1c5a04868decc5": "Hi! What should I look after for you? Tell me the job and how you like things done, and I'll set myself up from there.",
-  "c9a31ab955631066": "Bot details"
+  "c9a31ab955631066": "Bot details",
+  "0a1ab3194d17d5de": "Paused",
+  "d2561f7e72055a1f": "Routines",
+  "2c75a1680455b543": "{title}, {schedule}"
 }

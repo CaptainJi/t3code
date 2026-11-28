@@ -211,16 +211,26 @@ export function createBotFeedDeriver() {
     const running = threadFeedRunIsUnsettled(input.latestRun) && input.latestRun.turnEnded !== true;
     const activeRunId = running ? (input.latestRun?.runId ?? null) : null;
     const replies = finalReplyIds(feed);
-    // Turns the user did not start answer only through `send_to_user`.
-    const chatRunIds = new Set<string>();
+    // Turns a wake or routine started answer only through `send_to_user`. What started a run is
+    // the first message or wake in it; older runs can arrive without it, and then stay visible.
+    const runStarts = new Map<string, boolean>();
+    const noteStart = (runId: string | null | undefined, isPrivate: boolean) => {
+      if (runId && !runStarts.has(runId)) runStarts.set(runId, isPrivate);
+    };
     for (const entry of feed) {
-      if (entry.type !== "message" || entry.message.role !== "user" || !entry.message.runId)
-        continue;
-      const sender = { ...entry.message, createdBy: entry.message.createdBy ?? "user" };
-      if (entry.id === setupPromptId || isBotChatMessage(sender)) {
-        chatRunIds.add(entry.message.runId);
+      if (entry.type === "activity-group") {
+        for (const activity of entry.activities) {
+          const { item } = activity.projectedItem;
+          if (item.type === "notification") noteStart(item.runId, true);
+        }
+      } else if (entry.type === "message" && entry.message.role === "user") {
+        const sender = { ...entry.message, createdBy: entry.message.createdBy ?? "user" };
+        noteStart(entry.message.runId, entry.id !== setupPromptId && !isBotChatMessage(sender));
       }
     }
+    const privateRunIds = new Set(
+      [...runStarts].flatMap(([runId, isPrivate]) => (isPrivate ? [runId] : [])),
+    );
     const rows: ThreadFeedEntry[] = input.greeting === null ? [] : [greeting(input.greeting)];
     for (const entry of feed) {
       if (entry.id === setupPromptId) continue;
@@ -231,8 +241,7 @@ export function createBotFeedDeriver() {
           message.role === "assistant" &&
           (!replies.has(message.id) ||
             message.runId === activeRunId ||
-            !message.runId ||
-            !chatRunIds.has(message.runId))
+            (message.runId !== null && privateRunIds.has(message.runId)))
         )
           continue;
         rows.push(entry);
@@ -246,7 +255,11 @@ export function createBotFeedDeriver() {
       }
     }
     // A private turn types nothing to the user; the avatar still shows the Bot thinking.
-    if (!running || input.awaitingUser || activeRunId === null || !chatRunIds.has(activeRunId)) {
+    if (
+      !running ||
+      input.awaitingUser ||
+      (activeRunId !== null && privateRunIds.has(activeRunId))
+    ) {
       return { rows, typing: null };
     }
     const detail = progressLine(feed, activeRunId);

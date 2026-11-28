@@ -13099,5 +13099,11 @@
   "f11d8c9f4a9ee220": "Avatar",
   "ff3d52dea796d4f3": "Ouvrir {bot}",
   "879a5a7e21deea74": "Lancer un Bot à partir de « {title} » ?",
-  "9be132dca65a40fd": "Le fil devient le premier exécutant du nouveau Bot. Il garde son travail et quitte ta liste de fils pour rejoindre le Bot."
+  "9be132dca65a40fd": "Le fil devient le premier exécutant du nouveau Bot. Il garde son travail et quitte ta liste de fils pour rejoindre le Bot.",
+  "d2561f7e72055a1f": "Routines",
+  "2c75a1680455b543": "{title}, {schedule}",
+  "2ca561694eb0463f": "Mettre en pause",
+  "4cbc7c43dd33c363": "Reprendre",
+  "48d011999584fbec": "Exécuter maintenant",
+  "da49b8271b9dffa0": "Supprimer"
 }

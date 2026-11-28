@@ -46,6 +46,14 @@ reaches the user from them only with `send_to_user`, so routine work makes no no
 on that rule; the server stamps `botConfig.messagedAt` when a Bot run settles having told the user
 something, and unread, web notifications and mobile cards key off that instead of a finished run.
 
+## Routines
+
+A routine is an ordinary scheduled task bound to the Bot's thread (`threadId`, continue mode), so
+time and webhook triggers need nothing Bot-specific. The Bot creates its own with `schedule_task`
+(its thread's project is the default, which binds the task to its chat). Each run is a private
+turn: the Bot decides there whether to delegate and whether the user hears about it. Panels list
+the tasks whose `threadId` is the Bot.
+
 ## Who may act as a Bot
 
 - MCP scopes carry `bot`, fixed when the thread's credential is issued, since a thread never changes

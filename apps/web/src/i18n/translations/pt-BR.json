@@ -13099,5 +13099,11 @@
   "f11d8c9f4a9ee220": "Avatar",
   "ff3d52dea796d4f3": "Abrir {bot}",
   "879a5a7e21deea74": "Iniciar um Bot a partir de \"{title}\"?",
-  "9be132dca65a40fd": "A thread vira o primeiro trabalhador do novo Bot. Ela mantém o trabalho e sai da sua lista de threads para dentro do Bot."
+  "9be132dca65a40fd": "A thread vira o primeiro trabalhador do novo Bot. Ela mantém o trabalho e sai da sua lista de threads para dentro do Bot.",
+  "d2561f7e72055a1f": "Rotinas",
+  "2c75a1680455b543": "{title}, {schedule}",
+  "2ca561694eb0463f": "Pausar",
+  "4cbc7c43dd33c363": "Retomar",
+  "48d011999584fbec": "Executar agora",
+  "da49b8271b9dffa0": "Excluir"
 }
