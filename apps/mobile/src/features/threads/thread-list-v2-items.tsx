@@ -1632,9 +1632,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         {providerInstance ? (
           <View className="flex-row items-center">
             {providerStack.slice(0, -1).map((provider) => (
-              // Clipped, not covered: the next logo starts 8px in, and a clip holds on any row
+              // Clipped, not covered: the next logo starts 6px in, and a clip holds on any row
               // background, including the hover one.
-              <View key={provider.instanceId} className="mr-px w-[7px] overflow-hidden opacity-30">
+              <View key={provider.instanceId} className="mr-px w-[5px] overflow-hidden opacity-30">
                 <ProviderIcon provider={provider.driver} iconUrl={provider.iconUrl} size={12} />
               </View>
             ))}
