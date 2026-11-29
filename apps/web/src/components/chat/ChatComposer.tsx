@@ -3152,6 +3152,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     const plainText = event.clipboardData.getData("text/plain");
     const bypassAutoAttachment = consumePasteAsTextShortcut(pasteAsTextShortcutUntilRef);
     const paste = readClipboard(bypassAutoAttachment);
+    if (paste.images.length > 0) void addComposerAttachments(paste.images);
     const pastedContext = Boolean(paste.context?.records.length);
     const canAttachFiles = !pastedContext && activeThreadId !== null && files.length > 0;
     const htmlImageContent =
@@ -3161,6 +3162,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       folders.length > 0 ||
       (canAttachFiles &&
+        !paste.table &&
         shouldHandleComposerAttachmentPaste({
           files,
           plainText,
@@ -3180,9 +3182,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (pastedContext) return;
     const imagesBesideText = imagesToAttachBesidePastedText({
       files,
-      plainText,
+      plainText: paste.table ? paste.text : plainText,
       bypassAutoAttachment,
-      htmlHasImageAndText: htmlImageContent === "image-and-text",
+      htmlHasImageAndText: paste.table || htmlImageContent === "image-and-text",
     });
     if (imagesBesideText.length > 0) void addComposerAttachments(imagesBesideText);
     if (!foldPastedText(paste.text, bypassAutoAttachment)) {
@@ -3460,6 +3462,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           clipboardData,
           bypassAutoAttachment || isLiteralPendingAnswer,
         );
+        if (paste.images.length > 0) void addComposerAttachments(paste.images);
         if (paste.context?.records.length) {
           return insertComposerTextAtEndStable(paste.text, { clipboardPaste: paste });
         }
